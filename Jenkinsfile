@@ -3,7 +3,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 echo 'Checking out Zovion source code'
@@ -11,66 +10,36 @@ pipeline {
             }
         }
 
-        stage('Check Tools') {
+        stage('Docker Access Test') {
             steps {
-                sh 'node --version'
-                sh 'npm --version'
-                sh 'python3 --version'
-            }
-        }
+                sh '''
+                    echo "===== JENKINS USER ====="
+                    whoami
 
-        stage('Frontend Dependencies') {
-            steps {
-                dir('frontend') {
-                    sh 'npm ci'
-                }
-            }
-        }
+                    echo "===== SERVER ====="
+                    hostname
 
-        stage('Frontend Lint') {
-            steps {
-                dir('frontend') {
-                    sh 'npm run lint'
-                }
-            }
-        }
+                    echo "===== DOCKER VERSION ====="
+                    docker --version
 
-        stage('Frontend Build') {
-            steps {
-                dir('frontend') {
-                    sh 'npm run build'
-                }
-            }
-        }
+                    echo "===== DOCKER COMPOSE ====="
+                    docker compose version
 
-        stage('Backend Dependencies') {
-            steps {
-                sh 'python3 -m venv backend/.venv'
-                sh 'backend/.venv/bin/python -m pip install -r backend/requirements.txt'
-            }
-        }
-
-        stage('Backend Validation') {
-            steps {
-                sh 'backend/.venv/bin/python -m compileall -q backend/main.py'
-            }
-        }
-
-        stage('Archive Artifacts') {
-            steps {
-                archiveArtifacts artifacts: 'frontend/dist/**',
-                                 fingerprint: true
+                    echo "===== RUNNING CONTAINERS ====="
+                    docker ps
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'Zovion CI Pipeline Completed Successfully!'
+            echo 'Docker access test completed successfully!'
         }
 
         failure {
-            echo 'Zovion CI Pipeline Failed. Check Console Output.'
+            echo 'Docker access test failed. Check Console Output.'
         }
     }
 }
+
