@@ -14,25 +14,19 @@ pipeline {
 stage('Docker Access Test') {
     steps {
         sh '''
-            echo "===== USER ====="
+            echo "===== JENKINS USER ====="
             whoami
 
-            echo "===== USER ID ====="
-            id
-
-            echo "===== GROUPS ====="
-            groups
-
-            echo "===== DOCKER LOCATION ====="
-            command -v docker
+            echo "===== HOSTNAME ====="
+            hostname
 
             echo "===== DOCKER VERSION ====="
             docker --version
 
-            echo "===== DOCKER SOCKET ====="
-            ls -l /var/run/docker.sock
+            echo "===== DOCKER COMPOSE ====="
+            docker compose version
 
-            echo "===== DOCKER TEST ====="
+            echo "===== RUNNING CONTAINERS ====="
             docker ps
         '''
     }
