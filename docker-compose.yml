@@ -1,0 +1,49 @@
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: zovion-frontend
+    ports:
+      - "8089:80"
+    depends_on:
+      - backend
+    networks:
+      - zovion-network
+
+  backend:
+    build: ./backend
+    container_name: zovion-backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8001:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - zovion-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: zovion-mysql
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3307:3306"
+    volumes:
+      - zovion-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - zovion-network
+
+networks:
+  zovion-network:
+    driver: bridge
+
+volumes:
+  zovion-mysql-data:
+    external: true
