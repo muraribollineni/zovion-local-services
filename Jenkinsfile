@@ -9,27 +9,32 @@ pipeline {
                 checkout scm
             }
         }
+stage('Docker Access Test') {
+    steps {
+        sh '''
+            echo "===== USER ====="
+            whoami
 
-        stage('Docker Access Test') {
-            steps {
-                sh '''
-                    echo "===== JENKINS USER ====="
-                    whoami
+            echo "===== USER ID ====="
+            id
 
-                    echo "===== SERVER ====="
-                    hostname
+            echo "===== GROUPS ====="
+            groups
 
-                    echo "===== DOCKER VERSION ====="
-                    docker --version
+            echo "===== DOCKER LOCATION ====="
+            command -v docker
 
-                    echo "===== DOCKER COMPOSE ====="
-                    docker compose version
+            echo "===== DOCKER VERSION ====="
+            docker --version
 
-                    echo "===== RUNNING CONTAINERS ====="
-                    docker ps
-                '''
-            }
-        }
+            echo "===== DOCKER SOCKET ====="
+            ls -l /var/run/docker.sock
+
+            echo "===== DOCKER TEST ====="
+            docker ps
+        '''
+    }
+}
     }
 
     post {
