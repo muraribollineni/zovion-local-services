@@ -13,16 +13,16 @@ pipeline {
 
         stage('Check Tools') {
             steps {
-                bat 'node --version'
-                bat 'npm --version'
-                bat 'python --version'
+                sh 'node --version'
+                sh 'npm --version'
+                sh 'python3 --version'
             }
         }
 
         stage('Frontend Dependencies') {
             steps {
                 dir('frontend') {
-                    bat 'npm ci'
+                    sh 'npm ci'
                 }
             }
         }
@@ -30,7 +30,7 @@ pipeline {
         stage('Frontend Lint') {
             steps {
                 dir('frontend') {
-                    bat 'npm run lint'
+                    sh 'npm run lint'
                 }
             }
         }
@@ -38,21 +38,21 @@ pipeline {
         stage('Frontend Build') {
             steps {
                 dir('frontend') {
-                    bat 'npm run build'
+                    sh 'npm run build'
                 }
             }
         }
 
         stage('Backend Dependencies') {
             steps {
-                bat 'python -m venv backend\\.venv'
-                bat 'backend\\.venv\\Scripts\\python.exe -m pip install -r backend\\requirements.txt'
+                sh 'python3 -m venv backend/.venv'
+                sh 'backend/.venv/bin/python -m pip install -r backend/requirements.txt'
             }
         }
 
         stage('Backend Validation') {
             steps {
-                bat 'backend\\.venv\\Scripts\\python.exe -m compileall -q backend\\main.py'
+                sh 'backend/.venv/bin/python -m compileall -q backend/main.py'
             }
         }
 
