@@ -1,8 +1,8 @@
 
 pipeline {
     agent {
-    label 'zov-srv-001'
-}
+        label 'ubuntu'
+    }
 
     stages {
         stage('Checkout') {
