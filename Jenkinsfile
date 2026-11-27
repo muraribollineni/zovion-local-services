@@ -1,6 +1,8 @@
 
 pipeline {
-    agent any
+    agent {
+    label 'zov-srv-001'
+}
 
     stages {
         stage('Checkout') {
